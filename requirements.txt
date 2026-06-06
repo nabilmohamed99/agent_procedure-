@@ -1,0 +1,10 @@
+langgraph>=1.0.0
+langchain-core>=1.2.5,<2.0.0
+langchain-openai>=1.1.0
+langchain-nvidia-ai-endpoints>=1.4.0
+python-docx>=1.1.0
+python-pptx>=0.6.21
+pydantic>=2.0.0
+matplotlib
+flask
+python-dotenv

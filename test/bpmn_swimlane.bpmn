@@ -1,0 +1,131 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" targetNamespace="http://bpmn.io/schema/bpmn" exporter="bpmn_swimlane.py">
+  <bpmn:collaboration id="collab1">
+    <bpmn:participant id="pool1" name="Order Fulfillment" processRef="proc1"/>
+  </bpmn:collaboration>
+  <bpmn:process id="proc1" isExecutable="true">
+    <bpmn:laneSet id="ls1">
+      <bpmn:lane id="lane_customer" name="Customer">
+        <bpmn:flowNodeRef>start1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>task_place</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="lane_sales" name="Sales">
+        <bpmn:flowNodeRef>task_receive</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>gw_stock</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>task_confirm</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>task_notify</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>end_cancelled</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="lane_warehouse" name="Warehouse">
+        <bpmn:flowNodeRef>task_pick</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>task_ship</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>end_shipped</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="start1" name="Start"/>
+    <bpmn:task id="task_place" name="Place Order"/>
+    <bpmn:task id="task_receive" name="Receive Order"/>
+    <bpmn:exclusiveGateway id="gw_stock" name="Check Stock"/>
+    <bpmn:task id="task_confirm" name="Confirm Order"/>
+    <bpmn:task id="task_notify" name="Notify Customer"/>
+    <bpmn:endEvent id="end_cancelled" name="Cancelled"/>
+    <bpmn:task id="task_pick" name="Pick &amp; Pack"/>
+    <bpmn:task id="task_ship" name="Ship Order"/>
+    <bpmn:endEvent id="end_shipped" name="Shipped"/>
+    <bpmn:sequenceFlow id="sf1" sourceRef="start1" targetRef="task_place"/>
+    <bpmn:sequenceFlow id="sf2" sourceRef="task_place" targetRef="task_receive"/>
+    <bpmn:sequenceFlow id="sf3" sourceRef="task_receive" targetRef="gw_stock"/>
+    <bpmn:sequenceFlow id="sf4" sourceRef="gw_stock" targetRef="task_confirm">
+      <bpmn:conditionExpression>In Stock</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="sf5" sourceRef="gw_stock" targetRef="task_notify">
+      <bpmn:conditionExpression>Out of Stock</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="sf6" sourceRef="task_notify" targetRef="end_cancelled"/>
+    <bpmn:sequenceFlow id="sf7" sourceRef="task_confirm" targetRef="task_pick"/>
+    <bpmn:sequenceFlow id="sf8" sourceRef="task_pick" targetRef="task_ship"/>
+    <bpmn:sequenceFlow id="sf9" sourceRef="task_ship" targetRef="end_shipped"/>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="diagram1">
+    <bpmndi:BPMNPlane id="plane1" bpmnElement="collab1">
+      <bpmndi:BPMNShape id="pool1_di" bpmnElement="pool1" isHorizontal="true">
+        <dc:Bounds x="0" y="0" width="900" height="480"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="lane_customer_di" bpmnElement="lane_customer" isHorizontal="true">
+        <dc:Bounds x="30" y="0" width="870" height="160"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="lane_sales_di" bpmnElement="lane_sales" isHorizontal="true">
+        <dc:Bounds x="30" y="160" width="870" height="160"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="lane_warehouse_di" bpmnElement="lane_warehouse" isHorizontal="true">
+        <dc:Bounds x="30" y="320" width="870" height="160"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="start1_di" bpmnElement="start1">
+        <dc:Bounds x="72" y="62" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task_place_di" bpmnElement="task_place">
+        <dc:Bounds x="180" y="50" width="120" height="60"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task_receive_di" bpmnElement="task_receive">
+        <dc:Bounds x="330" y="210" width="120" height="60"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="gw_stock_di" bpmnElement="gw_stock" isMarkerVisible="true">
+        <dc:Bounds x="515" y="215" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task_confirm_di" bpmnElement="task_confirm">
+        <dc:Bounds x="630" y="210" width="120" height="60"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task_notify_di" bpmnElement="task_notify">
+        <dc:Bounds x="630" y="253" width="120" height="60"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="end_cancelled_di" bpmnElement="end_cancelled">
+        <dc:Bounds x="822" y="222" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task_pick_di" bpmnElement="task_pick">
+        <dc:Bounds x="780" y="370" width="120" height="60"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task_ship_di" bpmnElement="task_ship">
+        <dc:Bounds x="930" y="370" width="120" height="60"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="end_shipped_di" bpmnElement="end_shipped">
+        <dc:Bounds x="1122" y="382" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="sf1_di" bpmnElement="sf1">
+        <di:waypoint x="90" y="80"/>
+        <di:waypoint x="240" y="80"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="sf2_di" bpmnElement="sf2">
+        <di:waypoint x="240" y="80"/>
+        <di:waypoint x="390" y="240"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="sf3_di" bpmnElement="sf3">
+        <di:waypoint x="390" y="240"/>
+        <di:waypoint x="540" y="240"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="sf4_di" bpmnElement="sf4">
+        <di:waypoint x="540" y="240"/>
+        <di:waypoint x="690" y="240"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="sf5_di" bpmnElement="sf5">
+        <di:waypoint x="540" y="240"/>
+        <di:waypoint x="690" y="283"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="sf6_di" bpmnElement="sf6">
+        <di:waypoint x="690" y="283"/>
+        <di:waypoint x="840" y="240"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="sf7_di" bpmnElement="sf7">
+        <di:waypoint x="690" y="240"/>
+        <di:waypoint x="840" y="400"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="sf8_di" bpmnElement="sf8">
+        <di:waypoint x="840" y="400"/>
+        <di:waypoint x="990" y="400"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="sf9_di" bpmnElement="sf9">
+        <di:waypoint x="990" y="400"/>
+        <di:waypoint x="1140" y="400"/>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

@@ -1,0 +1,16 @@
+.env
+.venv/
+.vscode/
+__pycache__/
+**/__pycache__/
+*.pyc
+*.pyc.*
+.pytest_cache/
+output/
+workspace/
+*.log
+*.tmp
+*.zip
+*.docx
+*.pptx
+*.pdf

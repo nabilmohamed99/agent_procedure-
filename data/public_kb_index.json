@@ -1,0 +1,14 @@
+{
+  "indexed_at": "public-demo",
+  "description": "Index fictif destine aux demonstrations publiques.",
+  "entries": [
+    {
+      "theme": "achats",
+      "summary": "Modele generique pour formaliser les demandes d'achat, validations, controles budgetaires et archivage."
+    },
+    {
+      "theme": "acces",
+      "summary": "Modele generique pour formaliser les demandes d'acces, approbations, execution, tracabilite et revues periodiques."
+    }
+  ]
+}

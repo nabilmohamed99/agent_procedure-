@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Procedure DeepAgent</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div class="layout">
+
+  <!-- ─────────────── SIDEBAR ─────────────── -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="logo" aria-hidden="true">PD</div>
+      <div>
+        <div class="sidebar-title">Procedure DeepAgent</div>
+        <div class="sidebar-sub">Assistant IA de procedures</div>
+      </div>
+    </div>
+
+    <div id="sidebar-download" class="sidebar-download hidden">
+      <a id="btn-download-docx" href="/api/download/docx" class="btn-download" download>
+        ⬇ Télécharger le DOCX
+      </a>
+      <div id="docx-meta" class="docx-meta"></div>
+    </div>
+
+    <div id="sections-preview" class="sections-preview"></div>
+
+    <div class="sidebar-actions">
+      <button id="btn-reset" class="btn-ghost">🗑 Nouvelle session</button>
+    </div>
+  </aside>
+
+  <!-- ─────────────── MAIN ─────────────── -->
+  <main class="main">
+
+    <div class="main-header">
+      <h1><span class="header-dot"></span>Procedure DeepAgent</h1>
+      <span id="status-badge" class="badge badge-idle">Prêt</span>
+    </div>
+
+    <!-- Landing -->
+    <div id="landing" class="landing">
+      <div class="landing-grid">
+        <div class="landing-card">
+          <div class="lc-icon">🚀</div>
+          <h3>Commencez ici</h3>
+          <p>Décrivez le processus à formaliser. L'agent va :</p>
+          <ol>
+            <li>Poser des questions de précision</li>
+            <li>Planifier les sections dynamiquement</li>
+            <li>Rédiger chaque section</li>
+            <li>Générer le DOCX professionnel</li>
+          </ol>
+        </div>
+        <div class="landing-card">
+          <div class="lc-icon">📋</div>
+          <h3>Analyser une procédure</h3>
+          <p>Uploadez un PDF ou DOCX existant pour :</p>
+          <ul>
+            <li><em>Générer un résumé exécutif (DOCX + PPTX)</em></li>
+            <li><em>Créer un diagramme de processus</em></li>
+            <li><em>Poser des questions sur le contenu</em></li>
+          </ul>
+        </div>
+      </div>
+      <div class="upload-zone" id="upload-zone">
+        <div class="upload-icon">📄</div>
+        <p>Glissez une procédure (PDF ou DOCX) pour générer un résumé exécutif, un diagramme ou poser des questions</p>
+        <label class="btn-upload">
+          Choisir un fichier
+          <input type="file" id="pdf-input" accept=".pdf,.docx" hidden />
+        </label>
+        <div id="upload-status" class="upload-status hidden"></div>
+      </div>
+    </div>
+
+    <!-- Messages -->
+    <div id="messages" class="messages"></div>
+
+    <!-- ── Inline clarification form ── -->
+    <div id="inline-clarify" class="inline-form hidden">
+      <div class="inline-form-header">
+        <div>
+          <div class="inline-form-title">Précisions nécessaires</div>
+          <div id="clarify-sub" class="inline-form-sub">Répondez pour que l'agent puisse générer votre procédure.</div>
+        </div>
+      </div>
+      <div id="clarify-questions" class="questions-list"></div>
+      <div class="inline-form-actions">
+        <button id="btn-clarify-submit" class="btn-primary">Envoyer et générer</button>
+        <button id="btn-clarify-skip"   class="btn-secondary">Générer sans préciser</button>
+      </div>
+    </div>
+
+    <!-- ── Inline plan validation ── -->
+    <div id="inline-plan" class="inline-form hidden">
+      <div class="inline-form-header">
+        <div>
+          <div class="inline-form-title">Validation du plan — SOMMAIRE</div>
+          <div id="plan-proc-name" class="inline-form-proc"></div>
+          <div id="plan-source-badge" class="plan-source-badge hidden"></div>
+          <div class="inline-form-sub">Cochez les sections à générer, ajoutez des notes, puis confirmez.</div>
+        </div>
+      </div>
+      <div class="sommaire-table">
+        <div class="sommaire-head">
+          <span class="col-check">✓</span>
+          <span class="col-num">N°</span>
+          <span class="col-title">Titre</span>
+          <span class="col-expl">Explication</span>
+          <span class="col-type">Type</span>
+          <span class="col-tags">+</span>
+        </div>
+        <div id="sommaire-rows"></div>
+      </div>
+      <div class="plan-notes">
+        <label>Instructions supplémentaires <span class="optional">(optionnel)</span></label>
+        <textarea id="plan-notes-input" rows="2"
+          placeholder="Ex: Ajoute un tableau des acteurs, intègre SAP dans le développement…"></textarea>
+      </div>
+      <div class="inline-form-actions">
+        <button id="btn-plan-confirm" class="btn-primary">Confirmer et générer</button>
+        <button id="btn-plan-cancel"  class="btn-secondary">Annuler</button>
+      </div>
+    </div>
+
+    <!-- Progress bar -->
+    <div id="progress-area" class="progress-area hidden">
+      <div class="progress-header">
+        <div class="spinner"></div>
+        <span id="progress-label">Traitement en cours…</span>
+        <button id="btn-cancel" class="btn-cancel hidden" title="Annuler la génération">
+          ✕ Annuler
+        </button>
+      </div>
+      <div id="progress-log" class="progress-log"></div>
+      <div id="progress-bar-wrap" class="progress-bar-wrap hidden">
+        <div id="progress-bar" class="progress-bar" style="width:0%"></div>
+      </div>
+    </div>
+
+    <!-- Input -->
+    <div class="input-area">
+      <textarea id="chat-input" rows="2"
+        placeholder="Décrivez un processus, ou demandez un diagramme…"></textarea>
+      <button id="btn-send" class="btn-send" title="Envoyer (Entrée)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+        </svg>
+      </button>
+    </div>
+
+  </main>
+</div>
+
+<!-- ═══════════ OVERLAY: DIAGRAM PREVIEW ════════════ -->
+<div id="overlay-diagram" class="overlay hidden">
+  <div class="overlay-panel overlay-panel-wide">
+    <div class="overlay-header">
+      <h2 id="diagram-overlay-title">Aperçu du diagramme</h2>
+      <p class="overlay-sub" id="diagram-overlay-sub">Vérifiez et confirmez.</p>
+    </div>
+
+    <!-- ── Section matplotlib (PNG) ── -->
+    <div id="diagram-png-section" class="hidden">
+      <div class="diagram-preview-container" style="text-align:center;overflow:auto;max-height:480px">
+        <img id="diagram-png-img" src="" alt="Diagramme" style="max-width:100%;border:1px solid #e0e0e0;border-radius:6px;box-shadow:0 2px 8px rgba(0,0,0,.08)"/>
+        <div id="diagram-png-loading" style="padding:40px;color:#888;font-size:13px">Chargement du diagramme…</div>
+      </div>
+      <div style="margin-top:1rem;background:#f8f8f8;border-radius:6px;padding:12px 14px;border:1px solid #e0e0e0">
+        <label style="font-size:12px;font-weight:700;color:#555;text-transform:uppercase;letter-spacing:.5px">Modifier le diagramme</label>
+        <textarea id="diagram-edit-prompt" rows="2" class="code-editor"
+          placeholder="Ex: Ajoute une étape de validation COMEX avant la diffusion…"
+          style="margin-top:6px;font-size:13px;min-height:54px"></textarea>
+        <div style="display:flex;align-items:center;gap:10px;margin-top:8px">
+          <button id="btn-diagram-edit" class="btn-secondary btn-sm">🔄 Appliquer</button>
+          <span id="diagram-edit-status" style="font-size:12px;color:#888"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="overlay-actions">
+      <button id="btn-diagram-confirm" class="btn-primary">✅ Confirmer</button>
+      <button id="btn-diagram-cancel"  class="btn-secondary">Annuler</button>
+    </div>
+  </div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

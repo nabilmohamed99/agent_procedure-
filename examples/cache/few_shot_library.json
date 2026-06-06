@@ -1,0 +1,59 @@
+{
+  "entries": [
+    {
+      "filename": "public_demo_purchase_request.md",
+      "code": "DEMO-001",
+      "title": "Procedure generique de gestion des demandes d'achat",
+      "procedure_type": "metier",
+      "has_diagrams": true,
+      "section_titles": [
+        "Introduction et objet",
+        "Champ d'application",
+        "Roles et responsabilites",
+        "Developpement du processus",
+        "Controles et indicateurs",
+        "Annexes"
+      ],
+      "dev_passages": [
+        "Le demandeur saisit une demande d'achat dans l'outil de suivi en precisant le besoin, le budget estime, le delai attendu et les pieces justificatives. Le responsable hierarchique verifie la pertinence du besoin, puis le controle budgetaire confirme la disponibilite des fonds. Si la demande est conforme, l'equipe achats consulte les fournisseurs, selectionne l'offre retenue selon les criteres definis, puis archive la decision et les preuves de validation."
+      ],
+      "terminology": [
+        "Demandeur",
+        "Responsable hierarchique",
+        "Controle budgetaire",
+        "Equipe achats",
+        "Fournisseur",
+        "Bon de commande"
+      ],
+      "estimated_complexity": "medium"
+    },
+    {
+      "filename": "public_demo_access_management.md",
+      "code": "DEMO-002",
+      "title": "Procedure generique de gestion des acces applicatifs",
+      "procedure_type": "technique",
+      "has_diagrams": true,
+      "section_titles": [
+        "Introduction et objet",
+        "Champ d'application",
+        "Definitions",
+        "Roles et responsabilites",
+        "Processus de demande et revue des acces",
+        "Enregistrements"
+      ],
+      "dev_passages": [
+        "Toute demande d'acces doit etre initiee par un demandeur identifie et justifiee par un besoin professionnel. Le responsable valide le niveau d'acces demande, l'equipe support applique le changement selon le principe du moindre privilege, puis une trace d'execution est archivee. Les acces privilegies font l'objet d'une revue periodique et les ecarts donnent lieu a une action corrective documentee."
+      ],
+      "terminology": [
+        "Demandeur",
+        "Approbateur",
+        "Equipe support",
+        "Compte nominatif",
+        "Acces privilegie",
+        "Revue periodique"
+      ],
+      "estimated_complexity": "medium"
+    }
+  ],
+  "n_entries": 2
+}

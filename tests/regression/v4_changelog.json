@@ -1,0 +1,105 @@
+{
+  "version": "v4",
+  "date": "2026-05-22",
+  "objective": "Improve generated procedure quality by >=60%, focus on swimlane diagrams",
+  "baseline_problem": "Swimlane flowcharts had severe rendering bugs: text overflow, labels in wrong lanes, arrows crossing nodes, multi-line French labels truncated",
+
+  "chantiers": {
+    "A_renderer": {
+      "file": "tools/flowchart_tool.py",
+      "changes": [
+        "NodeSpec.auto_size now defaults to True (was False) — every node sized from real text bbox",
+        "NodeSpec.max_label_lines added (default 4) — cap on automatic word-wrap",
+        "DiagramSpec.legacy_uniform_grid added for back-compat",
+        "DiagramSpec.col_padding (0.35) and min_row_gap (0.30) added — drive dynamic gaps",
+        "Renderer._measure_text_bbox: uses matplotlib.textpath.TextPath instead of dummy figure (~100x faster, 0.5ms vs 50ms per measurement)",
+        "Renderer._wrap_label: textwrap-based word wrap with break_long_words=False (preserves French diacritics)",
+        "Renderer._apply_auto_size: rewritten to consume bbox measurements + diamond/oval padding adjustments",
+        "Renderer._compute_col_widths / _compute_row_heights: per-column/per-row widths from measured node bboxes (ported from flowchart_renderer.py logic)",
+        "Renderer.to_xy / _col_center_x / _row_center_y: linear interpolation across dynamic grid",
+        "Renderer.node_bounds: returns measured bbox + clamps cx within swimlane bounds (lane-bleed fix)",
+        "Renderer._draw_edge anti-crossing: replaced 5-pass greedy with 2-candidate (above/below or right/left) scored by (blocker_count, total_length); up to 8 passes",
+        "Renderer._draw_edge_label diamond conditions: 4 candidate positions per exit_dir, AABB collision check vs every non-excluded node, fallback to farthest if all collide",
+        "Renderer._draw_swimlanes: uses dynamic per-lane widths instead of fixed col_width"
+      ],
+      "tests": "tests/test_v4_upgrades.py covers built-in examples + long French label + auto_size default"
+    },
+
+    "B_critic_and_validator": {
+      "files": [
+        "tools/diagram_validator.py (NEW, ~330 LOC)",
+        "agents/graph.py: added critic_node(), route_after_critic(), wired conditional edge; fixed auto-pass bug at validate_node",
+        "agents/state.py: SectionPlan.retry_count, AgentState.section_scores, section_feedback, section_max_retries"
+      ],
+      "validator_rules": [
+        "R1: auto_size True; w_frac ∈ [0.40, 0.75]; h_frac ∈ [0.32, 0.85]",
+        "R2: label > 25 chars must contain \\n",
+        "R3: loop-back (dst.row < src.row) must have via",
+        "R4: cross-lane edge must have explicit exit_dir + enter_dir",
+        "R5: max 6 nodes per (col, row±0.5) visual band",
+        "R6: edge from diamond must have non-empty label",
+        "R7: no duplicate (col, row) — warning",
+        "R8: swimlane references — warning",
+        "R10: edge.src / edge.dst must resolve in nodes"
+      ],
+      "critic_flow": "execute_section → critic (validates section's embedded diagram_specs programmatically) → if invalid AND section.retry_count < section_max_retries: rewind current_section_index, append validator fix_hints to instructions, retry; else: continue",
+      "auto_pass_fix": "validate_node: JSONDecodeError → soft-pass with warning; other Exception → BLOCKING error with final_status='error' (was: always auto-pass, masking real failures)"
+    },
+
+    "C_example_miner": {
+      "file": "tools/example_miner.py (NEW, ~310 LOC)",
+      "cache": "examples/cache/few_shot_library.json (committed)",
+      "extracted_per_pdf": ["filename", "code (PR-XXX)", "title", "procedure_type (technique|metier|strategique|unknown)", "has_diagrams", "section_titles", "dev_passages (1-2 excerpts of 80-400 words)", "terminology (top 15 capitalized noun phrases)", "estimated_complexity (low|medium|high)"],
+      "hook": "execute_section_node now calls select_examples(procedure_type, has_diagrams) and injects render_few_shot_block(...) into the section writer prompt",
+      "n_pdfs_mined": 13,
+      "vision_calls": 0,
+      "note": "Text-only mining first; vision-based diagram_spec extraction kept for later iteration"
+    },
+
+    "D_prompt_hardening": {
+      "file": "prompts/prompts.py",
+      "changes": [
+        "UNIVERSAL_DIAGRAM_PROMPT: new section '0. REGLES OBLIGATOIRES (NON NEGOCIABLES)' with R1-R10 stated explicitly at the top",
+        "UNIVERSAL_DIAGRAM_PROMPT: new section '6.5 ANTI-PATTERNS' with AP1-AP8 showing the 6 most-common LLM mistakes (auto_size:false, label sans \\n, loop-back sans via, exit_dir:auto inter-colonne, plus de 6 nodes/bande, edge diamond sans label, preset interdit, w_frac > 0.75)",
+        "Final checklist extended from 10 to 15 items (added R2, R4, R6, R1/R8, R5 checks)",
+        "NEW CRITIC_PROMPT: 4-axis rubric (completude, clarte, conformite, diagramme), JSON output schema, must_fix list lifted from validator fix_hints",
+        "NEW DEVELOPPEMENT_RUBRIC: 5-element structure per step (Action/Acteur/Outils/Points d'attention/Notifications), French formal register"
+      ]
+    }
+  },
+
+  "quality_rubric_100pts": {
+    "renderer_health_40pts": "0 edge-through-node, 0 label-on-node, 0 lane-bleed, 0 text-overflow",
+    "spec_compliance_20pts": "diagram_validator passes on every embedded diagram_spec",
+    "critic_score_20pts": "avg 1-5 across sections × 4",
+    "coverage_20pts": "section/word count vs reference within 0.85-1.15"
+  },
+
+  "tests": {
+    "tests/test_v4_upgrades.py": "8/8 PASSED",
+    "tests/regression/smoke_test_v4.png": "Generated and visually verified — clean swimlane with multi-line French label and routed loop-back"
+  },
+
+  "out_of_scope_this_iteration": [
+    "Vision-based diagram_spec extraction from PDF page images (Claude Opus 4.7 vision) — text-only mining is in place; vision can be added incrementally",
+    "Full LLM-driven critic node — current critic_node uses programmatic validation only (fast, no API cost); CRITIC_PROMPT exists for future activation",
+    "End-to-end regression with before/after numeric score — requires live LLM credentials, not run here"
+  ],
+
+  "files_touched": {
+    "modified": [
+      "tools/flowchart_tool.py",
+      "prompts/prompts.py",
+      "agents/graph.py",
+      "agents/state.py"
+    ],
+    "created": [
+      "tools/diagram_validator.py",
+      "tools/example_miner.py",
+      "examples/cache/few_shot_library.json",
+      "tests/test_v4_upgrades.py",
+      "tests/regression/smoke_test_v4.png",
+      "tests/regression/v4_changelog.json"
+    ]
+  }
+}
